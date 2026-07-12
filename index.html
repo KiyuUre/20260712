@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>占いページ(PRGTA転換用)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+  <style>
+    .hedder { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    .result { margin-top: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; word-wrap: break-word; }
+  </style>
+</head>
+
+<body>
+  <div class="container mt-4">
+  <div class="hedder">誕生日からわかる今年の運勢</div>
+  <div>
+    <div class="mb-3">🔮占いたい人の名前と誕生日を入れてください🔮</div>
+    <div class="mb-3">
+      <h6>名前</h6><input type="text-input" id="text-input" class="form-control">
+    </div>
+    <div class="mb-3">
+      <h6>誕生日</h6><input type="date" id="date-input" class="form-control">
+    </div>
+    <button id="execute" class="mb-3 btn btn-primary">占う</button>
+    <div id="result" class="card d-none">
+      <div class="card-header">結果</div>
+      <div id="resultMessage" class="card-body"></div>
+    </div>
+  </div>
+  </div>
+</body>
+
+</html>
+<script>
+  'use strict';
+  const answers = [
+    '###birthDay### 生まれの ###userName### さんの運勢は【大吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【大吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【大吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【大吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【大吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【中吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【中吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【末吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【末吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【小吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【小吉】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【凶】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【凶】です。',
+    '###birthDay### 生まれの ###userName### さんの運勢は【大凶】です。',
+  ]
+  const assessmentButton = document.getElementById('execute');
+
+  assessmentButton.addEventListener(
+    'click',
+    async () => {
+      const input_name = document.getElementById('text-input').value;
+      const input_date = document.getElementById('date-input').value;
+
+      if (!input_name || !input_date) {
+        alert('名前と誕生日を入力してください！');
+        return;
+      }
+
+      const input = input_name + input_date;
+
+      let hash = await generateSHA256(input);
+      hash = parseInt(hash.substring(0, 1), 16) - 1;
+
+      document.getElementById('result').classList.remove('d-none')
+      document.getElementById('resultMessage').textContent = answers[hash];
+      document.getElementById('resultMessage').textContent = document.getElementById('resultMessage').textContent.replace("###userName###",input_name)
+
+      const birthDay = new Date(input_date);
+
+      document.getElementById('resultMessage').textContent = document.getElementById('resultMessage').textContent.replace("###birthDay###",birthDay.toLocaleDateString('ja-JP'))
+    }
+
+  );
+
+  async function generateSHA256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+</script>
